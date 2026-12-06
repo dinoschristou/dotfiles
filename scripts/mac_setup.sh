@@ -100,6 +100,22 @@ defaults write com.apple.finder NewWindowTarget -string "PfHm"
 defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}/"
 
 # ======================
+# ALFRED — Catppuccin themes
+# ======================
+echo "→ Installing Catppuccin themes for Alfred..."
+
+ALFRED_THEMES_DIR="$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences/themes"
+TMP_DIR=$(mktemp -d)
+if curl -fsSL https://github.com/catppuccin/alfred/archive/refs/heads/main.tar.gz | tar -xz -C "$TMP_DIR"; then
+  for theme in "$TMP_DIR"/alfred-main/dist/*.alfredappearance; do
+    name=$(basename "$theme" .alfredappearance)
+    mkdir -p "$ALFRED_THEMES_DIR/theme.fileimport.$name"
+    cp "$theme" "$ALFRED_THEMES_DIR/theme.fileimport.$name/theme.json"
+  done
+fi
+rm -rf "$TMP_DIR"
+
+# ======================
 # APPLY ALL CHANGES
 # ======================
 echo "→ Restarting affected services..."
