@@ -8,8 +8,8 @@ export PATH="/usr/local/go/bin:$HOME/go/bin:$PATH"
 export PATH="$HOME/.antigravity/antigravity/bin:$HOME/.antigravity-ide/antigravity-ide/bin:$PATH"
 
 # Environment
-export SOPS_AGE_KEY_FILE=$HOME/.sops/key.txt
-export KUBECONFIG=$HOME/.kube/config
+export SOPS_AGE_KEY_FILE=$HOME/.config/sops/age/keys.txt
+export KUBECONFIG=$HOME/.kube/knx-k8s.yaml:$HOME/.kube/config
 [[ -r $HOME/.cargo/env ]] && . $HOME/.cargo/env
 
 # History
@@ -95,3 +95,6 @@ command -v atuin &>/dev/null && eval "$(atuin init zsh)"
 [[ -r ~/.work_shell ]] && source ~/.work_shell
 [[ -r ~/.host_shell ]] && source ~/.host_shell
 [[ -r ~/.env ]] && source ~/.env
+
+# Added by Antigravity IDE
+export PATH="/Users/dinos/.antigravity-ide/antigravity-ide/bin:$PATH"

@@ -33,7 +33,7 @@ ln -sf "$DOTFILES_DIR/config/fastfetch" ~/.config/
 ln -sf "$DOTFILES_DIR/config/starship.toml" ~/.config/starship.toml
 
 mkdir -p "~/.config/tmux"
-ln -sf "$DOTFILES_DIR/config/tmux/tmux.conf" ~/.config/tmux/tmux.conf
+#ln -sf "$DOTFILES_DIR/config/tmux/tmux.conf" ~/.config/tmux/tmux.conf
 ln -sf "$DOTFILES_DIR/config/ghostty" ~/.config/
 
 # Change default shell to zsh
