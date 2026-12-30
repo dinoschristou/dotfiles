@@ -1,7 +1,7 @@
 set nocompatible
 filetype off
 
-if isdirectory(expand('~/.vim/bundle/Vundle.vim'))
+if filereadable(expand('~/.vim/bundle/Vundle.vim/autoload/vundle.vim'))
   set rtp+=~/.vim/bundle/Vundle.vim
   call vundle#begin()
 

@@ -15,26 +15,34 @@ mkdir -p "$HOME/.local/share/fonts"
 
 # Symlink configurations
 echo "Symlinking configurations..."
-DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+DOTFILES_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+
+link_path() {
+    if [ -d "$2" ] && [ ! -L "$2" ]; then
+        echo "Error: '$2' already exists as a directory; remove or back it up before re-running setup.sh" >&2
+        exit 1
+    fi
+    ln -sfn "$1" "$2"
+}
 
 # Link bin folder
 echo "Linking bin folder..."
-ln -sfn "$DOTFILES_DIR/bin" "$HOME/bin"
+link_path "$DOTFILES_DIR/bin" "$HOME/bin"
 
 # Shell configs
-ln -sfn "$DOTFILES_DIR/zshrc" "$HOME/.zshrc"
-ln -sfn "$DOTFILES_DIR/vimrc" "$HOME/.vimrc"
-ln -sfn "$DOTFILES_DIR/gitconfig" "$HOME/.gitconfig"
+link_path "$DOTFILES_DIR/zshrc" "$HOME/.zshrc"
+link_path "$DOTFILES_DIR/vimrc" "$HOME/.vimrc"
+link_path "$DOTFILES_DIR/gitconfig" "$HOME/.gitconfig"
 
 # Configs for applications
-ln -sfn "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
-ln -sfn "$DOTFILES_DIR/config/btop" "$HOME/.config/btop"
-ln -sfn "$DOTFILES_DIR/config/fastfetch" "$HOME/.config/fastfetch"
-ln -sfn "$DOTFILES_DIR/config/starship.toml" "$HOME/.config/starship.toml"
+link_path "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
+link_path "$DOTFILES_DIR/config/btop" "$HOME/.config/btop"
+link_path "$DOTFILES_DIR/config/fastfetch" "$HOME/.config/fastfetch"
+link_path "$DOTFILES_DIR/config/starship.toml" "$HOME/.config/starship.toml"
 
 mkdir -p "$HOME/.config/tmux"
-#ln -sfn "$DOTFILES_DIR/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
-ln -sfn "$DOTFILES_DIR/config/ghostty" "$HOME/.config/ghostty"
+#link_path "$DOTFILES_DIR/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
+link_path "$DOTFILES_DIR/config/ghostty" "$HOME/.config/ghostty"
 
 # Change default shell to zsh
 echo "Changing default shell to zsh..."
