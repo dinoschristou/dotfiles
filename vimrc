@@ -1,17 +1,19 @@
 set nocompatible
 filetype off
 
-set rtp+=~/.vim/bundle/Vundle.vim
-call vundle#begin()
+if isdirectory(expand('~/.vim/bundle/Vundle.vim'))
+  set rtp+=~/.vim/bundle/Vundle.vim
+  call vundle#begin()
 
-Plugin 'VundleVim/Vundle.vim'
-Plugin 'catppuccin/vim', { 'as': 'catppuccin' }
-Plugin 'preservim/nerdtree'
-Plugin 'tpope/vim-commentary'
-Plugin 'tpope/vim-surround'
-Plugin 'tpope/vim-fugitive'
+  Plugin 'VundleVim/Vundle.vim'
+  Plugin 'catppuccin/vim', { 'as': 'catppuccin' }
+  Plugin 'preservim/nerdtree'
+  Plugin 'tpope/vim-commentary'
+  Plugin 'tpope/vim-surround'
+  Plugin 'tpope/vim-fugitive'
 
-call vundle#end()
+  call vundle#end()
+endif
 filetype plugin indent on
 
 " Appearance
@@ -74,8 +76,15 @@ let NERDTreeIgnore=['\.pyc$', '\~$', '\.git$', '__pycache__', 'node_modules']
 
 " FZF if available
 if executable('fzf')
-  set rtp+=/opt/homebrew/opt/fzf
-  nnoremap <C-p> :FZF<CR>
+  for s:fzf_dir in ['/opt/homebrew/opt/fzf', '/usr/local/opt/fzf', expand('~/.fzf'), '/usr/share/doc/fzf/examples']
+    if isdirectory(s:fzf_dir)
+      execute 'set rtp+=' . fnameescape(s:fzf_dir)
+      break
+    endif
+  endfor
+  if exists(':FZF') || !empty(globpath(&rtp, 'plugin/fzf.vim'))
+    nnoremap <C-p> :FZF<CR>
+  endif
 endif
 
 " Filetype indentation

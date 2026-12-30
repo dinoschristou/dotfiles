@@ -8,45 +8,50 @@ vim.opt.rtp:prepend(lazypath)
 vim.g.mapleader = ' '
 vim.g.maplocalleader = '\\'
 
-require('lazy').setup({
-  { 'catppuccin/nvim', name = 'catppuccin', priority = 1000,
-    opts = { flavour = 'macchiato' } },
+local ok_lazy, lazy = pcall(require, 'lazy')
+if ok_lazy then
+  lazy.setup({
+    { 'catppuccin/nvim', name = 'catppuccin', priority = 1000,
+      opts = { flavour = 'macchiato' } },
 
-  { 'nvim-telescope/telescope.nvim',
-    dependencies = { 'nvim-lua/plenary.nvim' },
-    keys = {
-      { '<leader>ff', '<cmd>Telescope find_files<cr>' },
-      { '<leader>fg', '<cmd>Telescope live_grep<cr>' },
-      { '<leader>fb', '<cmd>Telescope buffers<cr>' },
+    { 'nvim-telescope/telescope.nvim',
+      dependencies = { 'nvim-lua/plenary.nvim' },
+      keys = {
+        { '<leader>ff', '<cmd>Telescope find_files<cr>' },
+        { '<leader>fg', '<cmd>Telescope live_grep<cr>' },
+        { '<leader>fb', '<cmd>Telescope buffers<cr>' },
+      },
     },
-  },
 
-  { 'nvim-treesitter/nvim-treesitter', build = ':TSUpdate',
-    lazy = false,
-    config = function()
-      local ok, configs = pcall(require, 'nvim-treesitter.configs')
-      if not ok then return end
-      configs.setup {
-        highlight = { enable = true },
-        indent   = { enable = true },
-      }
-    end,
-  },
+    { 'nvim-treesitter/nvim-treesitter', build = ':TSUpdate',
+      lazy = false,
+      config = function()
+        local ok, configs = pcall(require, 'nvim-treesitter.configs')
+        if not ok then return end
+        configs.setup {
+          highlight = { enable = true },
+          indent   = { enable = true },
+        }
+      end,
+    },
 
-  { 'nvim-lualine/lualine.nvim',
-    opts = { options = { theme = 'catppuccin-macchiato' } } },
+    { 'nvim-lualine/lualine.nvim',
+      opts = { options = { theme = 'catppuccin-macchiato' } } },
 
-  { 'lewis6991/gitsigns.nvim', opts = {} },
+    { 'lewis6991/gitsigns.nvim', opts = {} },
 
-  'tpope/vim-commentary',
-  'tpope/vim-surround',
-  'tpope/vim-fugitive',
-}, {
-  install = { colorscheme = { 'catppuccin', 'habamax' } },
-  checker = { enabled = false },
-})
+    'tpope/vim-commentary',
+    'tpope/vim-surround',
+    'tpope/vim-fugitive',
+  }, {
+    install = { colorscheme = { 'catppuccin', 'habamax' } },
+    checker = { enabled = false },
+  })
+end
 
-vim.cmd.colorscheme 'catppuccin-macchiato'
+if not pcall(vim.cmd.colorscheme, 'catppuccin-macchiato') then
+  pcall(vim.cmd.colorscheme, 'habamax')
+end
 
 local o = vim.opt
 o.number         = true
