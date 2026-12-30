@@ -1,58 +1,69 @@
 #!/bin/sh
 
-set -e
+set -eu
 
 echo "Setting up dotfiles..."
 
 # Create necessary directories
 echo "Creating directories..."
-mkdir -p ~/.config
-mkdir -p ~/.local/share/applications
-mkdir -p ~/.local/share/wallpapers
-mkdir -p ~/.local/share/themes
-mkdir -p ~/.local/share/icons
-mkdir -p ~/.local/share/fonts
+mkdir -p "$HOME/.config"
+mkdir -p "$HOME/.local/share/applications"
+mkdir -p "$HOME/.local/share/wallpapers"
+mkdir -p "$HOME/.local/share/themes"
+mkdir -p "$HOME/.local/share/icons"
+mkdir -p "$HOME/.local/share/fonts"
 
 # Symlink configurations
 echo "Symlinking configurations..."
-DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOTFILES_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
+
+link_path() {
+    if [ -d "$2" ] && [ ! -L "$2" ]; then
+        echo "Error: '$2' already exists as a directory; remove or back it up before re-running setup.sh" >&2
+        exit 1
+    fi
+    ln -sfn "$1" "$2"
+}
 
 # Link bin folder
 echo "Linking bin folder..."
-ln -sf "$DOTFILES_DIR/bin" ~/
+link_path "$DOTFILES_DIR/bin" "$HOME/bin"
 
 # Shell configs
-ln -sf "$DOTFILES_DIR/zshrc" ~/.zshrc
-ln -sf "$DOTFILES_DIR/vimrc" ~/.vimrc
-ln -sf "$DOTFILES_DIR/gitconfig" ~/.gitconfig
+link_path "$DOTFILES_DIR/zshrc" "$HOME/.zshrc"
+link_path "$DOTFILES_DIR/vimrc" "$HOME/.vimrc"
+link_path "$DOTFILES_DIR/gitconfig" "$HOME/.gitconfig"
 
 # Configs for applications
-ln -sf "$DOTFILES_DIR/config/nvim" ~/.config/
-ln -sf "$DOTFILES_DIR/config/btop" ~/.config/
-ln -sf "$DOTFILES_DIR/config/fastfetch" ~/.config/
-ln -sf "$DOTFILES_DIR/config/starship.toml" ~/.config/starship.toml
+link_path "$DOTFILES_DIR/config/nvim" "$HOME/.config/nvim"
+link_path "$DOTFILES_DIR/config/btop" "$HOME/.config/btop"
+link_path "$DOTFILES_DIR/config/fastfetch" "$HOME/.config/fastfetch"
+link_path "$DOTFILES_DIR/config/starship.toml" "$HOME/.config/starship.toml"
 
-mkdir -p "~/.config/tmux"
-#ln -sf "$DOTFILES_DIR/config/tmux/tmux.conf" ~/.config/tmux/tmux.conf
-ln -sf "$DOTFILES_DIR/config/ghostty" ~/.config/
+mkdir -p "$HOME/.config/tmux"
+#link_path "$DOTFILES_DIR/config/tmux/tmux.conf" "$HOME/.config/tmux/tmux.conf"
+link_path "$DOTFILES_DIR/config/ghostty" "$HOME/.config/ghostty"
 
 # Change default shell to zsh
 echo "Changing default shell to zsh..."
-if [[ "$SHELL" != "$(which zsh)" ]]; then
-    chsh -s $(which zsh)
+ZSH_PATH="$(command -v zsh || true)"
+if [ -n "$ZSH_PATH" ] && [ "${SHELL:-}" != "$ZSH_PATH" ]; then
+    chsh -s "$ZSH_PATH"
 fi
 
 # Install vim plugins
-echo "Installing Vim plugins..."
-if [ ! -d ~/.vim/bundle/Vundle.vim ]; then
-    git clone https://github.com/VundleVim/Vundle.vim.git ~/.vim/bundle/Vundle.vim
+if command -v vim >/dev/null 2>&1; then
+    echo "Installing Vim plugins..."
+    if [ ! -d "$HOME/.vim/bundle/Vundle.vim" ]; then
+        git clone https://github.com/VundleVim/Vundle.vim.git "$HOME/.vim/bundle/Vundle.vim"
+    fi
+    vim +PluginInstall +qall
 fi
-vim +PluginInstall +qall
 
 # Install tmux plugins
 echo "Installing tmux plugins..."
-if [ ! -d ~/.tmux/plugins/tpm ]; then
-    git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
+    git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
 fi
 #~/.tmux/plugins/tpm/scripts/install_plugins.sh
 

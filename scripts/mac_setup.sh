@@ -1,4 +1,11 @@
-#!/bin/bash
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+if [[ "$OSTYPE" != darwin* ]]; then
+  echo "Error: mac_setup.sh can only be run on macOS." >&2
+  exit 1
+fi
 
 # =============================================================
 # mac_setup.sh — macOS defaults configuration script
@@ -106,23 +113,26 @@ echo "→ Installing Catppuccin themes for Alfred..."
 
 ALFRED_THEMES_DIR="$HOME/Library/Application Support/Alfred/Alfred.alfredpreferences/themes"
 TMP_DIR=$(mktemp -d)
+trap '[[ -n "${TMP_DIR:-}" ]] && rm -rf "$TMP_DIR"' EXIT
 if curl -fsSL https://github.com/catppuccin/alfred/archive/refs/heads/main.tar.gz | tar -xz -C "$TMP_DIR"; then
   for theme in "$TMP_DIR"/alfred-main/dist/*.alfredappearance; do
+    [[ -f "$theme" && ! -L "$theme" ]] || continue
     name=$(basename "$theme" .alfredappearance)
     mkdir -p "$ALFRED_THEMES_DIR/theme.fileimport.$name"
     cp "$theme" "$ALFRED_THEMES_DIR/theme.fileimport.$name/theme.json"
   done
+else
+  echo "Warning: failed to download Catppuccin themes for Alfred" >&2
 fi
-rm -rf "$TMP_DIR"
 
 # ======================
 # APPLY ALL CHANGES
 # ======================
 echo "→ Restarting affected services..."
 
-killall Dock
-killall Finder
-killall SystemUIServer
+killall Dock 2>/dev/null || true
+killall Finder 2>/dev/null || true
+killall SystemUIServer 2>/dev/null || true
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 
 echo ""
